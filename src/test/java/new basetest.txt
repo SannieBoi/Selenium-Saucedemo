@@ -1,0 +1,62 @@
+package Base;
+
+import Pages.HeaderPage;
+import Pages.InventoryPage;
+import Pages.LoginPage;
+import io.github.bonigarcia.wdm.WebDriverManager;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.testng.annotations.BeforeClass;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class BaseTest {
+    public static WebDriver driver;
+    public List<String> validUsernames = new ArrayList<>();
+    public List<String> getValidUsernames() {
+        return validUsernames;
+    }
+
+    public List<String> invalidUsernames = new ArrayList<>();
+    public List<String> getInvalidUsernames() {
+        return invalidUsernames;
+    }
+
+    public String password;
+
+    public List<String> siteLinks = new ArrayList<>();
+
+    public ExcelReader excelReader;
+
+    public LoginPage loginPage;
+    public InventoryPage inventoryPage;
+    public HeaderPage headerPage;
+
+    @BeforeClass
+    public void setUp() throws IOException {
+        WebDriverManager.chromedriver().setup();
+        excelReader = new ExcelReader("TestData.xlsx");
+    }
+
+    public void scrollToElement(WebElement element) throws InterruptedException {
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", element);
+        Thread.sleep(1000);
+    }
+
+    public void login(){
+        loginPage.inputUsername(validUsernames.get(0));
+        loginPage.inputPassword(password);
+        loginPage.clickOnLoginButton();
+    }
+
+    public void loadValues(){ //validusernames //invalidusernames //passwords //sitelinks
+        for(int i = 1; i < excelReader.getLastRow("Usernames"); i++){
+            validUsernames.add(excelReader.getStringData("Usernames", i, 0));
+            invalidUsernames.add(excelReader.getStringData("Usernames", i, 1));
+        }
+        for(int i = 1; i < excelReader.getLastRow("Site links"); i++){}
+    }
+}

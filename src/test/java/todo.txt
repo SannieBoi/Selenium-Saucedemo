@@ -1,0 +1,37 @@
+--       1. errors on the inventory page
+--       make checks and tests for cases when users like problem_user login with the dog pics and visual user
+--       make sure everything is displayed correctly on the inventory page
+
+--       3. extract burger menu and cart to a header page
+--       and all the rest that repeat like those two
+
+--       4. SWITCH TO EXCEL VALUES!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+--       6. the checkout
+--       you need three pages for step one, two and final.
+bug: no postal code checks, i just put in a and it worked
+--       also check that it does remove the items properly
+
+--       7. verify images !!!!!! linked to 1.
+--       verify images when adding items to cart and going to product pages
+
+--       8. try removing items from inventory page
+
+--       10. move to product class
+
+--       11. get product id
+--       use regex to get product id in basetest loadproducts
+
+
+5. report obvious bugs
+the images of the dog appearing for some users is a bug so report it
+
+2. report sort button bug
+clicking on the arrow on the right of the sort button does not drop it despite the cursor changing to clickable whereas
+clicking the rest of the button with the default cursor does indeed show the sort dropdown
+
+9. quantities on cart page
+add buttons and things for adding/removing quantity of items despite it not existing and report as bug that its non-existent
+
+12. fill reports
+add report statements to each test.
