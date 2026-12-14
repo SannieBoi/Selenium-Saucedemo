@@ -33,5 +33,5 @@ bug: no postal code checks, i just put in a and it worked
 9. quantities on cart page
 add buttons and things for adding/removing quantity of items despite it not existing and report as bug that its non-existent
 
-12. fill reports
-add report statements to each test.
+--       12. fill reports
+--       add report statements to each test.
