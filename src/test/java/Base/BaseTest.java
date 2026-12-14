@@ -9,10 +9,12 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.Select;
 import org.testng.Assert;
+import org.testng.ITestResult;
 import org.testng.Reporter;
 import org.testng.annotations.*;
 
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -47,6 +49,7 @@ public class BaseTest {
     public ItemPage itemPage;
 
     public final String logDivider = "::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::";
+    public final String semiDivider = "- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -";
 
     @BeforeClass
     public void setUp() throws IOException {
@@ -55,12 +58,20 @@ public class BaseTest {
         loadValues();
     }
 
-    public void openLogs(){
-        Reporter.log("\n" + logDivider, true);
-        Reporter.log("Initializing test\n", true);
+    public void openLogs(Method method){
+        report("\n" + logDivider);
+        report("Test: " + method.getName());
+        report(semiDivider);
     }
-    public void closeLogs(){
-        Reporter.log(logDivider + "\n", true);
+
+    public void closeLogs(ITestResult result){
+        report(semiDivider);
+        switch (result.getStatus()) {
+            case ITestResult.SUCCESS -> report("Result: PASSED");
+            case ITestResult.FAILURE -> report("Result: FAILED - " + result.getThrowable().getMessage());
+            default                  -> report("Result: SKIPPED");
+        }
+        report(logDivider + "\n");
     }
 
     public void scrollToElement(WebElement element) throws InterruptedException {
@@ -82,13 +93,15 @@ public class BaseTest {
 
     public void assertProtectedPagesRequireLogin(){
         for(int i = 1; i < siteLinks.size(); i++){
+            report("Opening " + siteLinks.get(i) + " without being logged in");
             driver.navigate().to(siteLinks.get(i));
             String expectedErrorPart1 = "Epic sadface: You can only access";
             String expectedErrorPart2 = "when you are logged in.";
             String actualError = loginPage.errorContainer.getText();
-            Assert.assertTrue(actualError.contains(expectedErrorPart1));
-            Assert.assertTrue(actualError.contains(expectedErrorPart2));
-            Assert.assertTrue(loginPage.errorDismissButton.isDisplayed());
+            Assert.assertTrue(actualError.contains(expectedErrorPart1), "Unexpected error message: " + actualError);
+            Assert.assertTrue(actualError.contains(expectedErrorPart2), "Unexpected error message: " + actualError);
+            Assert.assertTrue(loginPage.errorDismissButton.isDisplayed(), "Error dismiss button is not displayed");
+            report("Redirected to login with an error");
         }
     }
 

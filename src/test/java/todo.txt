@@ -23,12 +23,12 @@ bug: no postal code checks, i just put in a and it worked
 --       use regex to get product id in basetest loadproducts
 
 
-5. report obvious bugs
-the images of the dog appearing for some users is a bug so report it
+--       5. report obvious bugs
+--       the images of the dog appearing for some users is a bug so report it
 
-2. report sort button bug
-clicking on the arrow on the right of the sort button does not drop it despite the cursor changing to clickable whereas
-clicking the rest of the button with the default cursor does indeed show the sort dropdown
+--       2. report sort button bug
+--       clicking on the arrow on the right of the sort button does not drop it despite the cursor changing to clickable whereas
+--       clicking the rest of the button with the default cursor does indeed show the sort dropdown
 
 9. quantities on cart page
 add buttons and things for adding/removing quantity of items despite it not existing and report as bug that its non-existent

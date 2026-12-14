@@ -3,11 +3,11 @@ package Classes;
 import java.util.Objects;
 
 public class Product {
-    String name;
-    String description;
-    String price;
-    String img;
-    int id;
+    private String name;
+    private String description;
+    private String price;
+    private String img;
+    private int id;
 
     public Product(){};
     public Product(String name, String description, String price, String img, int id){
@@ -61,8 +61,7 @@ public class Product {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof Product)) return false;
-        Product other = (Product) o;
+        if (!(o instanceof Product other)) return false;
         return id == other.id
                 && Objects.equals(name, other.name)
                 && Objects.equals(description, other.description)

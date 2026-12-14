@@ -6,6 +6,7 @@ import Pages.*;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.testng.Assert;
+import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.DataProvider;
@@ -13,6 +14,7 @@ import org.testng.annotations.Test;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.lang.reflect.Method;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -22,7 +24,7 @@ import java.util.Map;
 
 public class CheckoutTest extends BaseTest {
     @BeforeMethod
-    public void setUpPreconditions(){
+    public void setUpPreconditions(Method method) {
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--disable-popup-blocking");
         options.addArguments("test-type");
@@ -46,9 +48,10 @@ public class CheckoutTest extends BaseTest {
         checkoutFirstPage = new CheckoutFirstPage();
         checkoutSecondPage = new CheckoutSecondPage();
         checkoutThirdPage = new CheckoutThirdPage();
-        openLogs();
+        openLogs(method);
         int usernameIndex = 0;
         login(usernameIndex);
+        report(semiDivider);
     }
 
     public Object[][] attemptPassingData(boolean validFirstName, boolean validLastName, boolean validZipCode){
@@ -84,73 +87,103 @@ public class CheckoutTest extends BaseTest {
         BigDecimal itemTotal = parsePrice(expected.getPrice());
         BigDecimal tax = itemTotal.multiply(new BigDecimal("0.08")).setScale(2, RoundingMode.HALF_UP);
         BigDecimal total = itemTotal.add(tax);
-        Assert.assertEquals(checkoutSecondPage.getSubtotal(), itemTotal.doubleValue(), 0.001);
-        Assert.assertEquals(checkoutSecondPage.getTax(), tax.doubleValue(), 0.001);
-        Assert.assertEquals(checkoutSecondPage.getTotal(), total.doubleValue(), 0.001);
+        report("Expected subtotal $" + itemTotal + ", tax $" + tax + ", total $" + total);
+        Assert.assertEquals(checkoutSecondPage.getSubtotal(), itemTotal.doubleValue(), 0.001, "Item subtotal");
+        Assert.assertEquals(checkoutSecondPage.getTax(), tax.doubleValue(), 0.001, "Tax");
+        Assert.assertEquals(checkoutSecondPage.getTotal(), total.doubleValue(), 0.001, "Total");
     }
 
     @Test(priority = 1, dataProvider = "checkoutValidValuesProvider")
-    public void testCheckout(String firstName, String lastName, String zipCode){
+    public void testCheckout(String firstName, String lastName, String zipCode) {
         int index = 3;
-        Product expected = inventoryPage.getProduct(index);
-        inventoryPage.addItemToCart(index);             report("Added item " + (index+1) + " to cart: " + expected.getName());
-        headerPage.clickOnShoppingCartButton();         report("Opening shoipping cart...");
-        cartPage.clickOnCheckoutButton();               report("Going to checkout with: " + expected.getName());
+        report("Checkout data: " + firstName + " / " + lastName + " / " + zipCode);
 
-        checkoutFirstPage.inputFirstName(firstName);    report("\nInputting values...");
+        Product expected = inventoryPage.getProduct(index);
+        report("Adding item " + (index + 1) + " to cart: " + expected.getName());
+        inventoryPage.addItemToCart(index);
+        report("Opening shopping cart");
+        headerPage.clickOnShoppingCartButton();
+        report("Going to checkout");
+        cartPage.clickOnCheckoutButton();
+
+        report("Entering first name, last name and zip code");
+        checkoutFirstPage.inputFirstName(firstName);
         checkoutFirstPage.inputLastName(lastName);
         checkoutFirstPage.inputPostalCode(zipCode);
-        checkoutFirstPage.clickContinueButton();        report("Continuing to step two...");
+        report("Continuing to step two");
+        checkoutFirstPage.clickContinueButton();
 
-        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-two.html");
-        Assert.assertEquals(productsAreTheSame(expected, checkoutSecondPage.getProduct(0)), "True");         report("On step two.");
-        assertPrice(expected);                                                                                              report("Checking total...");
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-two.html", "URL after step one");
+        report("On step two, comparing product");
+        Assert.assertEquals(productsAreTheSame(expected, checkoutSecondPage.getProduct(0)), "True");
+        report("Product matches, checking prices");
+        assertPrice(expected);
+        report("Subtotal, tax and total are correct");
 
-        checkoutSecondPage.clickFinishButton();                                                                             report("\nContinuing...");
-        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-complete.html");
-        Assert.assertEquals(headerPage.pageTitle.getText(), "Checkout: Complete!");
-        Assert.assertEquals(checkoutThirdPage.completeText.getText(), checkoutThirdPage.expectedCompleteText);              report("Checkout complete.");
+        report("Clicking Finish");
+        checkoutSecondPage.clickFinishButton();
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-complete.html", "URL after finishing");
+        Assert.assertEquals(headerPage.pageTitle.getText(), "Checkout: Complete!", "Page title");
+        Assert.assertEquals(checkoutThirdPage.completeText.getText(), checkoutThirdPage.expectedCompleteText, "Completion text");
+        report("Checkout complete");
     }
 
     @Test(priority = 2)
-    public void userCanNOTProceedWithoutEnteringData(){
+    public void userCanNOTProceedWithoutEnteringData() {
         int index = 3;
-        Product expected = inventoryPage.getProduct(index);
-        inventoryPage.addItemToCart(index);             report("Added item " + (index+1) + " to cart: " + expected.getName());
-        headerPage.clickOnShoppingCartButton();         report("Opening shoipping cart...");
-        cartPage.clickOnCheckoutButton();               report("Going to checkout with: " + expected.getName());
 
-        checkoutFirstPage.clickContinueButton();        report("Continuing to step two...");
-        Assert.assertEquals(checkoutFirstPage.errorMessage.getText(), "Error: First Name is required");
+        Product expected = inventoryPage.getProduct(index);
+        report("Adding item " + (index + 1) + " to cart: " + expected.getName());
+        inventoryPage.addItemToCart(index);
+        report("Opening shopping cart");
+        headerPage.clickOnShoppingCartButton();
+        report("Going to checkout");
+        cartPage.clickOnCheckoutButton();
+
+        report("Clicking Continue with all fields empty");
+        checkoutFirstPage.clickContinueButton();
+        Assert.assertEquals(checkoutFirstPage.errorMessage.getText(), "Error: First Name is required", "Error message");
+        report("Error shown: First Name is required");
     }
 
     @Test(priority = 3, dataProvider = "checkoutInvalidValuesProvider")
-    public void userCanNOTProceedWithoutEnteringValidData(String firstName, String lastName, String zipCode){
+    public void userCanNOTProceedWithoutEnteringValidData(String firstName, String lastName, String zipCode) {
         int index = 3;
-        Product expected = inventoryPage.getProduct(index);
-        inventoryPage.addItemToCart(index);             report("Added item " + (index+1) + " to cart: " + expected.getName());
-        headerPage.clickOnShoppingCartButton();         report("Opening shoipping cart...");
-        cartPage.clickOnCheckoutButton();               report("Going to checkout with: " + expected.getName());
+        report("Checkout data: " + firstName + " / " + lastName + " / " + zipCode);
 
-        checkoutFirstPage.inputFirstName(firstName);    report("\nInputting invalid values...");
+        Product expected = inventoryPage.getProduct(index);
+        report("Adding item " + (index + 1) + " to cart: " + expected.getName());
+        inventoryPage.addItemToCart(index);
+        report("Opening shopping cart");
+        headerPage.clickOnShoppingCartButton();
+        report("Going to checkout");
+        cartPage.clickOnCheckoutButton();
+
+        report("Entering invalid first name, last name or zip code");
+        checkoutFirstPage.inputFirstName(firstName);
         checkoutFirstPage.inputLastName(lastName);
         checkoutFirstPage.inputPostalCode(zipCode);
-        checkoutFirstPage.clickContinueButton();        report("Trying to continue to step two...");
+        report("Trying to continue to step two");
+        checkoutFirstPage.clickContinueButton();
 
-        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-one.html"); //we want fails here since the page doesn't check these values at all - bug
-        Assert.assertTrue(checkoutFirstPage.errorMessage.isDisplayed());
-        Assert.assertTrue(checkoutFirstPage.errorDismissButton.isDisplayed());      report("Failed successfully.");
+        Assert.assertEquals(driver.getCurrentUrl(), "https://www.saucedemo.com/checkout-step-one.html", "Should stay on step one"); //we want fails here since the page doesn't check these values at all - bug
+        Assert.assertTrue(checkoutFirstPage.errorMessage.isDisplayed(), "Error message is not displayed");
+        Assert.assertTrue(checkoutFirstPage.errorDismissButton.isDisplayed(), "Error dismiss button is not displayed");
+        report("Stayed on step one and an error is shown");
     }
 
     @Test(priority = 4)
-    public void userCanNOTCheckoutWithEmptyCart(){
+    public void userCanNOTCheckoutWithEmptyCart() {
+        report("Opening the empty shopping cart");
         headerPage.clickOnShoppingCartButton();
-        Assert.assertFalse(cartPage.checkout.isDisplayed()); //once again expecting to fail here since the site does not prevent you from checking out with an empty cart
+        report("Checking that the Checkout button is not available");
+        Assert.assertFalse(cartPage.checkout.isDisplayed(), "Checkout button is displayed with an empty cart"); //once again expecting to fail here since the site does not prevent you from checking out with an empty cart
+        report("Checkout button is not available");
     }
 
     @AfterMethod
-    public void tearDown(){
+    public void tearDown(ITestResult result) {
         driver.quit();
-        closeLogs();
+        closeLogs(result);
     }
 }
